@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holiday Planner — Polished Prototype</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root{--brand:#1565c0;--muted:#6b7280;--glass:rgba(255,255,255,0.7)}
+    body{background:linear-gradient(180deg,#f4f7fb 0%,#ffffff 100%);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;color:#0f1724}
+    .hero{background-image:linear-gradient(90deg, rgba(21,101,192,0.08), rgba(255,255,255,0.01));border-radius:14px;padding:28px;margin-bottom:22px}
+    .brand{font-weight:800;color:var(--brand)}
+    .card-ghost{background:linear-gradient(180deg, #ffffff, #fbfdff);box-shadow:0 10px 30px rgba(14,35,62,0.06);border-radius:12px}
+    .destination-card img{height:140px;object-fit:cover;border-top-left-radius:12px;border-top-right-radius:12px}
+    .activity-card{transition:transform .18s ease, box-shadow .18s ease}
+    .activity-card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(12,38,63,0.09)}
+    .timeline{position:relative;padding-left:20px}
+    .timeline::before{content:'';position:absolute;left:10px;top:8px;width:4px;height:calc(100% - 16px);background:linear-gradient(180deg,var(--brand),#60a5fa);border-radius:4px}
+    .timeline-item{position:relative;margin:14px 0 8px 24px}
+    .timeline-item .dot{position:absolute;left:-34px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--brand);box-shadow:0 4px 10px rgba(21,101,192,0.25)}
+    .muted{color:var(--muted)}
+    .small-muted{font-size:.88rem;color:var(--muted)}
+    .cta-grad{background:linear-gradient(90deg,var(--brand),#60a5fa);color:white}
+    .soft-shadow{box-shadow:0 8px 20px rgba(12,38,63,0.06)}
+    @media (max-width:767px){.destination-card img{height:120px}}
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg bg-white py-3 soft-shadow">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <i class="bi bi-globe2 text-primary" style="font-size:1.4rem"></i>
+        <div>
+          <div class="brand">Holiday Planner</div>
+          <div class="small-muted">Plan • Preview • Book</div>
+        </div>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navmenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#search">Destinations</a></li>
+          <li class="nav-item"><a class="nav-link" href="#itinerary">Itinerary</a></li>
+          <li class="nav-item"><a class="nav-link" href="#budget">Budget</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-4">
+    <section class="hero card-ghost p-4 d-flex gap-3 align-items-center">
+      <div class="flex-grow-1">
+        <h1 class="h3 mb-1">Plan your perfect holiday</h1>
+        <p class="small-muted mb-2">Choose a destination, pick activities, add accommodation & transport — we'll show a clear day-by-day itinerary and budget overview.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn cta-grad px-4" id="startBtn">Start planning</button>
+          <button class="btn btn-outline-primary" id="loadSample">Load sample trip</button>
+        </div>
+      </div>
+      <div class="d-none d-md-block text-end" style="width:360px">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800&auto=format&fit=crop&s=6b8d5e1b4a1a8b6f4a0c" alt="hero" class="img-fluid rounded-3">
+      </div>
+    </section>
+
+    <div class="row g-3">
+      <!-- Left column: Destinations & Accommodation -->
+      <div class="col-lg-4" id="search">
+        <div class="card card-ghost p-3 mb-3">
+          <h5>Destinations</h5>
+          <p class="small-muted">Filter by interest</p>
+          <div class="mb-3 d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm btn-outline-primary filter-btn" data-filter="all">All</button>
+            <button class="btn btn-sm btn-outline-primary filter-btn" data-filter="beach">Beach</button>
+            <button class="btn btn-sm btn-outline-primary filter-btn" data-filter="mountain">Mountain</button>
+            <button class="btn btn-sm btn-outline-primary filter-btn" data-filter="city">City</button>
+          </div>
+          <div id="destList" class="row gy-3"></div>
+        </div>
+
+        <div class="card card-ghost p-3">
+          <h6>Accommodation</h6>
+          <div id="accomOptions" class="d-flex gap-2 flex-column">
+            <!-- dynamically injected -->
+          </div>
+          <div class="mt-2 d-flex gap-2">
+            <input id="accomCost" type="number" min="0" class="form-control form-control-sm" placeholder="Extra meals / fees (₹)">
+            <button class="btn btn-sm btn-outline-primary" id="saveAccom">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle column: Activities & Itinerary -->
+      <div class="col-lg-5">
+        <div class="card card-ghost p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Activities</h5>
+            <div class="small-muted">Pick activities you like</div>
+          </div>
+          <div id="activityList" class="row gy-3 mt-3"></div>
+          <div class="mt-3 d-flex gap-2 align-items-center">
+            <input id="customActName" class="form-control form-control-sm" placeholder="Add custom activity">
+            <input id="customActCost" type="number" min="0" class="form-control form-control-sm" style="width:110px" placeholder="₹ cost">
+            <button class="btn btn-sm btn-primary" id="addCustomAct">Add</button>
+          </div>
+        </div>
+
+        <div class="card card-ghost p-3" id="itinerary">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Itinerary</h5>
+            <div>
+              <button class="btn btn-sm btn-outline-secondary" id="exportJson"><i class="bi bi-download"></i> Export</button>
+              <button class="btn btn-sm btn-outline-danger" id="clearItin">Clear</button>
+            </div>
+          </div>
+          <div class="small-muted mt-2">Drag items to reorder. Click an item to edit.</div>
+          <div id="itineraryContainer" class="mt-3"></div>
+        </div>
+      </div>
+
+      <!-- Right column: Budget & Saved Trips -->
+      <div class="col-lg-3">
+        <div class="card card-ghost p-3 mb-3" id="budget">
+          <h5>Budget</h5>
+          <div class="text-center my-2">
+            <h3 id="budgetTotal">₹0</h3>
+            <div class="small-muted">Estimated total</div>
+          </div>
+          <canvas id="budgetChart" style="max-height:220px"></canvas>
+          <ul class="list-group list-group-flush mt-3 small-muted">
+            <li class="list-group-item d-flex justify-content-between">Transport <span id="showTrans">₹0</span></li>
+            <li class="list-group-item d-flex justify-content-between">Accommodation <span id="showAccom">₹0</span></li>
+            <li class="list-group-item d-flex justify-content-between">Activities <span id="showActs">₹0</span></li>
+          </ul>
+          <div class="mt-3 d-grid">
+            <button class="btn btn-success" id="saveTrip">Save Trip</button>
+            <button class="btn btn-outline-secondary" id="loadTrip">Load Last</button>
+          </div>
+        </div>
+
+        <div class="card card-ghost p-3">
+          <h6>Saved Trips</h6>
+          <div id="savedTrips" class="list-group small-muted"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-muted mt-4 mb-5 small">Demo prototype • No real bookings • Data stored locally in browser</footer>
+  </main>
+
+  <!-- Modals -->
+  <div class="modal fade" id="editItemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit itinerary item</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editForm">
+            <div class="mb-2">
+              <label class="form-label">Title</label>
+              <input id="editTitle" class="form-control" required>
+            </div>
+            <div class="row gx-2">
+              <div class="col-6 mb-2">
+                <label class="form-label">Date</label>
+                <input id="editDate" type="date" class="form-control" required>
+              </div>
+              <div class="col-6 mb-2">
+                <label class="form-label">Time</label>
+                <input id="editTime" type="time" class="form-control">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Cost (₹)</label>
+              <input id="editCost" type="number" min="0" class="form-control">
+            </div>
+            <div class="d-flex justify-content-between">
+              <button type="button" class="btn btn-danger" id="delItem">Delete</button>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1080">
+    <div id="appToast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastBody">Saved</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Dragula for simple drag & drop ordering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dragula/3.7.3/dragula.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dragula/3.7.3/dragula.min.css">
+
+  <script>
+    // --- Data ---
+    const DESTINATIONS = [
+      {id:1, name:'Goa, India', type:'beach', short:'Sandy beaches & seafood', img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80'},
+      {id:2, name:'Manali, India', type:'mountain', short:'Himachal highlands', img:'https://images.unsplash.com/photo-1549880338-65ddcdfd017b?auto=format&fit=crop&w=1200&q=80'},
+      {id:3, name:'Bali, Indonesia', type:'beach', short:'Temples & surf', img:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80'},
+      {id:4, name:'Zurich, Switzerland', type:'city', short:'Alpine city & culture', img:'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=1200&q=80'},
+      {id:5, name:'Tokyo, Japan', type:'city', short:'Food, tech & nightlife', img:'https://images.unsplash.com/photo-1549693578-d683be217e58?auto=format&fit=crop&w=1200&q=80'}
+    ];
+
+    const ACTIVITIES = {
+      beach:[{name:'Sunset Beach Walk',cost:500},{name:'Snorkelling',cost:2200},{name:'Beach Party',cost:1200}],
+      mountain:[{name:'Guided Trek',cost:1500},{name:'Camping Night',cost:900},{name:'Paragliding',cost:4000}],
+      city:[{name:'City Walking Tour',cost:800},{name:'Museum Pass',cost:600},{name:'Food Crawl',cost:1000}]
+    };
+
+    // --- State ---
+    let state = {selected:null, accom:{type:'Hotel', cost:0}, transport:{type:'Flight', cost:0}, activities:[], itinerary:[]};
+
+    // --- DOM helpers ---
+    function showToast(msg){ $('#toastBody').text(msg); new bootstrap.Toast($('#appToast')).show(); }
+
+    // --- Render destinations ---
+    function renderDestinations(filter='all'){
+      const $out = $('#destList').empty();
+      const list = DESTINATIONS.filter(d=> filter==='all' ? true : d.type===filter);
+      list.forEach(d=>{
+        const el = $(
+          `<div class="col-12">
+            <div class="card destination-card soft-shadow">
+              <img src="${d.img}" alt="${d.name}">
+              <div class="card-body d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="mb-1">${d.name}</h6>
+                  <div class="small-muted">${d.short}</div>
+                </div>
+                <div class="text-end">
+                  <button class="btn btn-sm btn-outline-primary select-dest" data-id="${d.id}">Select</button>
+                </div>
+              </div>
+            </div>
+          </div>`);
+        $out.append(el);
+      });
+    }
+
+    // --- Select destination ---
+    $(document).on('click','.select-dest',function(){
+      const id = Number($(this).data('id'));
+      state.selected = DESTINATIONS.find(d=>d.id===id);
+     showToast(`${state.selected.name} selected 🌍`);
+      renderActivitiesFor(state.selected.type);
+    });
+
+    // --- Render activities ---
+    function renderActivitiesFor(type){
+      const list = ACTIVITIES[type] || [];
+      const $out = $('#activityList').empty();
+      list.forEach((a,idx)=>{
+        const card = $(`<div class="col-md-6">
+          <div class="card activity-card p-2">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h6 class="mb-1">${a.name}</h6>
+                <div class="small-muted">Estimated ₹${a.cost}</div>
+              </div>
+              <div class="d-flex flex-column gap-2 align-items-end">
+                <button class="btn btn-sm btn-outline-primary add-act" data-name="${a.name}" data-cost="${a.cost}">Add</button>
+              </div>
+            </div>
+          </div>
+        </div>`);
+        $out.append(card);
+      });
+
+      // show any custom activities user added
+      state.activities.forEach(a=>{
+        const card = $(`<div class="col-md-6">
+          <div class="card activity-card p-2 border-primary">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h6 class="mb-1">${a.name} <small class="text-muted">(custom)</small></h6>
+                <div class="small-muted">Estimated ₹${a.cost}</div>
+              </div>
+              <div>
+                <button class="btn btn-sm btn-outline-primary add-act" data-name="${a.name}" data-cost="${a.cost}">Add</button>
+              </div>
+            </div>
+          </div>
+        </div>`);
+        $out.append(card);
+      });
+    }
+
+    // --- Add custom activity ---
+    $('#addCustomAct').on('click',function(){
+      const name = $('#customActName').val().trim();
+      const cost = Number($('#customActCost').val()||0);
+      if(!name){ showToast('Enter activity name'); return }
+      state.activities.push({name,cost});
+      $('#customActName').val(''); $('#customActCost').val('');
+      if(state.selected) renderActivitiesFor(state.selected.type); else renderActivitiesFor('city');
+      showToast('Custom activity added');
+    });
+
+    // --- Add activity to itinerary (open edit modal) ---
+    $(document).on('click','.add-act',function(){
+      const name = $(this).data('name');
+      const cost = Number($(this).data('cost')||0);
+      openEditModal({name,date:'',time:'',cost});
+    });
+
+    // --- Open edit modal to add or edit itinerary items ---
+    let currentEditIndex = null;
+    function openEditModal(item, idx=null){
+      currentEditIndex = idx;
+      $('#editTitle').val(item.name||''); $('#editDate').val(item.date||''); $('#editTime').val(item.time||''); $('#editCost').val(item.cost||0);
+      const m = new bootstrap.Modal($('#editItemModal'));
+      m.show();
+    }
+
+    // --- Save from edit modal ---
+    $('#editForm').on('submit',function(e){
+      e.preventDefault();
+      const it = {name:$('#editTitle').val(), date:$('#editDate').val(), time:$('#editTime').val(), cost:Number($('#editCost').val()||0)};
+      if(currentEditIndex===null){ state.itinerary.push(it); } else { state.itinerary[currentEditIndex]=it; }
+      renderItinerary(); updateBudget();
+      bootstrap.Modal.getInstance($('#editItemModal')).hide(); showToast('Itinerary updated');
+      currentEditIndex = null;
+    });
+
+    // --- Delete item from modal ---
+    $('#delItem').on('click',function(){
+      if(currentEditIndex!==null){ state.itinerary.splice(currentEditIndex,1); renderItinerary(); updateBudget(); bootstrap.Modal.getInstance($('#editItemModal')).hide(); showToast('Item deleted'); }
+    });
+
+    // --- Render Itinerary ---
+    function renderItinerary(){
+      const $out = $('#itineraryContainer').empty();
+      state.itinerary.forEach((it, idx)=>{
+        const node = $(`<div class="timeline-item card p-2 mb-2">
+          <div class="dot"></div>
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="mb-1">${it.name}</h6>
+              <div class="small-muted">${it.date || 'Date not set'} · ${it.time || ''}</div>
+            </div>
+            <div class="text-end">
+              <div class="small-muted mb-2">₹${it.cost}</div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary edit-item" data-idx="${idx}">Edit</button>
+                <button class="btn btn-sm btn-outline-danger remove-item" data-idx="${idx}">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>`);
+        $out.append(node);
+      });
+
+      // attach dragula for reordering
+      if(window.drake) { window.drake.destroy(); }
+      window.drake = dragula([document.getElementById('itineraryContainer')]);
+      window.drake.on('drop', function(el, target, source, sibling){
+        // reorder state.itinerary based on DOM
+        const items = [];
+        $('#itineraryContainer').children().each(function(){
+          const title = $(this).find('h6').text();
+          const costText = $(this).find('.small-muted').first().text();
+        });
+        // quick rebuild by using text matching (safe because titles unique-ish)
+        const newOrder = [];
+        $('#itineraryContainer').children().each(function(){ newOrder.push($(this).find('h6').text()); });
+        // map to state items
+        const reordered = []; newOrder.forEach(t=>{ const found = state.itinerary.find(x=>x.name===t); if(found) reordered.push(found); });
+        state.itinerary = reordered; renderItinerary(); updateBudget();
+      });
+    }
+
+    // --- Edit / Remove handlers ---
+    $(document).on('click','.edit-item',function(){ openEditModal(state.itinerary[$(this).data('idx')], $(this).data('idx')); });
+    $(document).on('click','.remove-item',function(){ state.itinerary.splice($(this).data('idx'),1); renderItinerary(); updateBudget(); showToast('Removed'); });
+
+    // --- Accommodation options render ---
+    function renderAccomOptions(){
+      const $out = $('#accomOptions').empty();
+      ['Hotel','Hostel','AirBnB','Resort'].forEach(t=>{
+        const el = $(`<div class="form-check">
+          <input class="form-check-input accom-radio" type="radio" name="accom" id="ac_${t}" value="${t}" ${state.accom.type===t? 'checked':''}>
+          <label class="form-check-label small-muted" for="ac_${t}">${t}</label>
+        </div>`);
+        $out.append(el);
+      });
+    }
+
+    $('#saveAccom').on('click',function(){
+      const type = $('input[name="accom"]:checked').val();
+      const extra = Number($('#accomCost').val()||0);
+      state.accom.type = type; state.accom.cost = extra;
+      renderAccomOptions(); updateBudget(); showToast('Accommodation saved');
+    });
+
+    // --- Transport selection (simple prompt) ---
+    function renderTransportSelect(){
+      const html = `<div class="mb-2 small-muted">Transport</div>
+      <select id="transportType" class="form-select form-select-sm mb-2">
+        <option value="Flight">✈ Flight</option>
+        <option value="Train">🚆 Train</option>
+        <option value="Car">🚗 Car Rental</option>
+      </select>
+      <div class="d-flex gap-2">
+        <input id="transportCost" class="form-control form-control-sm" placeholder="Transport cost (₹)">
+        <button class="btn btn-sm btn-outline-primary" id="saveTransport">Save</button>
+      </div>`;
+      $('#accomOptions').append(html);
+    }
+
+    $(document).on('click','#saveTransport',function(){
+      state.transport.type = $('#transportType').val(); state.transport.cost = Number($('#transportCost').val()||0);
+      updateBudget(); showToast('Transport saved');
+    });
+
+    // --- Budget chart setup ---
+    const ctx = document.getElementById('budgetChart');
+    const budgetChart = new Chart(ctx,{ type:'doughnut', data:{ labels:['Transport','Accommodation','Activities'], datasets:[{ data:[0,0,0], backgroundColor:['#60a5fa','#a78bfa','#34d399'] }] }, options:{ plugins:{ legend:{position:'bottom'} }, maintainAspectRatio:false } });
+
+    function updateBudget(){
+      const acts = state.itinerary.reduce((s,i)=>s+Number(i.cost||0),0);
+      const accom = Number(state.accom.cost||0);
+      const trans = Number(state.transport.cost||0);
+      const total = acts + accom + trans;
+      $('#showActs').text('₹'+acts.toLocaleString('en-IN'));
+      $('#showAccom').text('₹'+accom.toLocaleString('en-IN'));
+      $('#showTrans').text('₹'+trans.toLocaleString('en-IN'));
+      $('#budgetTotal').text('₹'+total.toLocaleString('en-IN'));
+      budgetChart.data.datasets[0].data = [trans, accom, acts];
+      budgetChart.update();
+    }
+
+    // --- Save / Load trips in localStorage ---
+    $('#saveTrip').on('click',function(){
+      const trips = JSON.parse(localStorage.getItem('hp_trips')||'[]');
+      trips.push({id:Date.now(), selected:state.selected, accom:state.accom, transport:state.transport, itinerary:state.itinerary});
+      localStorage.setItem('hp_trips', JSON.stringify(trips)); renderSavedTrips(); showToast('Trip saved locally');
+    });
+
+    function renderSavedTrips(){
+      const list = JSON.parse(localStorage.getItem('hp_trips')||'[]');
+      const $out = $('#savedTrips').empty();
+      if(list.length===0) { $out.append('<div class="small-muted p-2">No saved trips</div>'); return; }
+      list.slice().reverse().forEach(t=>{ const el = $(`<a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+        <div>
+          <div class="fw-semibold">${t.selected? t.selected.name : '(No destination)'}</div>
+          <div class="small-muted">${t.itinerary?.length || 0} items</div>
+        </div>
+        <div>
+          <button class="btn btn-sm btn-outline-primary load-trip" data-id="${t.id}">Load</button>
+        </div>
+      </a>`); $out.append(el); });
+    }
+
+    $(document).on('click','.load-trip',function(){ const id = Number($(this).data('id')); const trips = JSON.parse(localStorage.getItem('hp_trips')||'[]'); const t = trips.find(x=>x.id===id); if(t){ state.selected=t.selected; state.accom=t.accom; state.transport=t.transport; state.itinerary=t.itinerary||[]; renderActivitiesFor(state.selected.type); renderItinerary(); updateBudget(); showToast('Trip loaded'); } });
+
+    $('#loadTrip').on('click',function(){ const trips = JSON.parse(localStorage.getItem('hp_trips')||'[]'); if(trips.length) { const t = trips[trips.length-1]; state.selected=t.selected; state.accom=t.accom; state.transport=t.transport; state.itinerary=t.itinerary||[]; renderActivitiesFor(state.selected.type); renderItinerary(); updateBudget(); showToast('Last trip loaded'); } else showToast('No saved trips'); });
+
+    // Export JSON
+    $('#exportJson').on('click',function(){ const data = {meta:{selected:state.selected, accom:state.accom, transport:state.transport}, itinerary:state.itinerary}; const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='trip.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast('Exported JSON'); });
+
+    // Clear itinerary
+    $('#clearItin').on('click',function(){ if(confirm('Clear itinerary?')){ state.itinerary=[]; renderItinerary(); updateBudget(); showToast('Itinerary cleared'); } });
+
+    // Load sample trip
+    $('#loadSample').on('click',function(){ state.selected=DESTINATIONS[0]; state.accom={type:'Resort',cost:3000}; state.transport={type:'Flight',cost:8000}; state.itinerary=[{name:'Arrival & check-in',date:'2025-12-20',time:'14:00',cost:0},{name:'Beach Relax',date:'2025-12-21',time:'10:00',cost:500},{name:'Sunset Cruise',date:'2025-12-21',time:'18:30',cost:1200}]; renderActivitiesFor(state.selected.type); renderItinerary(); updateBudget(); showToast('Sample trip loaded'); });
+
+    // start button scroll
+    $('#startBtn').on('click',function(){ $('html,body').animate({scrollTop:$('#search').offset().top-80},350); });
+
+    // initial render
+    $(function(){ renderDestinations(); renderAccomOptions(); renderTransportSelect(); renderSavedTrips(); updateBudget(); });
+  </script>
+</body>
+</html>
